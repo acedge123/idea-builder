@@ -1,3 +1,5 @@
+import '../../domain/song_search.dart';
+import '../widgets/opening_song_field.dart';
 import '../../../session/presentation/widgets/interview_preparation_view.dart';
 import 'package:flutter/material.dart';
 import '../../../readings/presentation/app_navigation.dart';
@@ -9,7 +11,8 @@ import '../../../auth/presentation/cubit/auth_cubit.dart';
 import '../cubit/onboarding_cubit.dart';
 
 class OnboardingStubPage extends StatefulWidget {
-  const OnboardingStubPage({super.key});
+  const OnboardingStubPage({super.key, this.songSearchRepository});
+  final SongSearchRepository? songSearchRepository;
 
   @override
   State<OnboardingStubPage> createState() => _OnboardingStubPageState();
@@ -174,41 +177,14 @@ class _OnboardingStubPageState extends State<OnboardingStubPage> {
                           label: _slotLabels[currentIndex].toUpperCase(),
                         ),
                         const SizedBox(height: 12),
-                        TextFormField(
+                        OpeningSongField(
+                          key: ValueKey(currentIndex),
                           controller: _songController,
-                          textInputAction: TextInputAction.done,
                           enabled:
                               !state.isSubmitting && !bootingAnonymousSession,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            color: AppTheme.foreground,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: hint,
-                            filled: false,
-                            contentPadding: EdgeInsets.zero,
-                            hintStyle: theme.textTheme.headlineMedium?.copyWith(
-                              color: AppTheme.mutedForeground.withValues(
-                                alpha: 0.35,
-                              ),
-                            ),
-                            enabledBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(color: AppTheme.ember),
-                            ),
-                            focusedBorder: const UnderlineInputBorder(
-                              borderSide: BorderSide(
-                                color: AppTheme.ember,
-                                width: 2,
-                              ),
-                            ),
-                          ),
-                          validator: (value) {
-                            final text = value?.trim() ?? '';
-                            if (text.isEmpty) {
-                              return 'Name a song first.';
-                            }
-                            return null;
-                          },
-                          onFieldSubmitted: (_) => _submit(),
+                          hint: hint,
+                          onSubmit: _submit,
+                          repository: widget.songSearchRepository,
                         ),
                         const SizedBox(height: 28),
                         _ContinueButton(

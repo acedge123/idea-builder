@@ -4,17 +4,13 @@ Use this checklist before every TestFlight or App Store build.
 
 ## Source And Build Provenance
 
-- Read the [current AB-56 candidate notes](ab56-build6/README.md). Build6 is
-  uploaded for internal testing; Apple processing and device acceptance are pending.
-  Build5 is the last confirmed installed baseline.
-  The [build3 record](release_baseline_0_1_1_build_3.md) is historical.
+- Current candidate: [0.1.4 build18 notes](release-0.1.4-build-18.md). Build17 (0.1.3) is the prior uploaded baseline. Older build3/build6 receipts are historical.
 - Use the active `acedge123/idea-builder/apps/mobile` source, not the historical
   mobile copy in the Lovable web repository.
 - Record source SHA, branch, API origin, contract capability and catalog/policy
   versions. Verify the deployed API with an authorized test identity; source
   inspection or an unauthenticated 401 is not contract acceptance.
-- Build6 has been accepted by Apple upload validation. Never reuse6 for another
-  archive intended for upload; the next new candidate needs7 or higher.
+- Never reuse a previously uploaded build number. The current candidate is 18; verify App Store Connect before any upload.
 - Record archive creation, validation and upload dates with the exact source
   SHA. Do not infer a previous archive's SHA from the current branch.
 - Preserve the original release branch until reconciliation is reviewed.
@@ -22,9 +18,7 @@ Use this checklist before every TestFlight or App Store build.
 ## Preconditions
 
 - Work from a clean branch or detached checkout of the intended merge target.
-- Choose the intended config: `config/beta.local.json` for the isolated internal
-  TestFlight candidate, or `config/prod.local.json` only for an approved production
-  release. Confirm:
+- Use the reviewed production client configuration for current TestFlight candidates; the legacy beta host is historical. Keep configuration values out of commits/logs. Confirm:
   - `API_BASE_URL`
   - `SUPABASE_URL`
   - `SUPABASE_ANON_KEY`
@@ -63,11 +57,10 @@ From [`/Users/rastakit/tga-workspace/idea-builder/apps/mobile`](/Users/rastakit/
 flutter pub get
 flutter analyze
 flutter test
-flutter build ios --release --dart-define-from-file=config/beta.local.json
+flutter build ipa --release --dart-define-from-file=config/prod.local.json
 ```
 
-These commands target the current internal beta release. Use `config/prod.local.json`
-only after an explicit production API release decision. Archive from
+Production mobile API access was approved and enabled previously. Archive from
 `ios/Runner.xcworkspace` in the same clean checkout; do not archive an older copy.
 
 ## Core QA Pass
