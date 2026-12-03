@@ -103,7 +103,9 @@ GoRouter buildAppRouter(AppDependencies dependencies) {
           createCubit: dependencies.createAiPermissionCubit,
           childBuilder: (context) => BlocProvider<OnboardingCubit>(
             create: (_) => dependencies.createOnboardingCubit(),
-            child: const OnboardingStubPage(),
+            child: OnboardingStubPage(
+              songSearchRepository: dependencies.songSearchRepository,
+            ),
           ),
         ),
       ),

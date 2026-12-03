@@ -1,3 +1,5 @@
+import '../../features/onboarding/data/http_song_search_repository.dart';
+import '../../features/onboarding/domain/song_search.dart';
 import '../../features/readings/domain/refine_repository.dart';
 import '../../features/readings/data/rest_refine_repository.dart';
 import '../../features/readings/data/refine_operation_store.dart';
@@ -99,6 +101,7 @@ class AppDependencies {
   late final StreamSubscription<music_auth.AuthUser?> _ownerChanges;
   void dispose() {
     _shareCardClient.close();
+    _songSearchClient.close();
     _ownerChanges.cancel();
     if (config.experienceV1) criticCopyStore.dispose();
     for (final cubit in _continuations.values) {
@@ -153,6 +156,12 @@ class AppDependencies {
         null,
   );
 
+  final _songSearchClient = http.Client();
+  late final SongSearchRepository songSearchRepository =
+      HttpSongSearchRepository(
+        baseUri: Uri.parse(config.apiBaseUrl),
+        client: _songSearchClient,
+      );
   final _shareCardClient = http.Client();
   late final ShareCardRepository shareCardRepository = HttpShareCardRepository(
     baseUri: Uri.parse(config.apiBaseUrl),
