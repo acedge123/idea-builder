@@ -4,13 +4,13 @@ Use this checklist before every TestFlight or App Store build.
 
 ## Source And Build Provenance
 
-- Current candidate: [0.1.4 build18 notes](release-0.1.4-build-18.md). Build17 (0.1.3) is the prior uploaded baseline. Older build3/build6 receipts are historical.
+- Current candidate: [0.1.5 build19 notes](release-0.1.5-build-19.md). Build18 (0.1.4) is the prior uploaded baseline. Older build3/build6 receipts are historical.
 - Use the active `acedge123/idea-builder/apps/mobile` source, not the historical
   mobile copy in the Lovable web repository.
 - Record source SHA, branch, API origin, contract capability and catalog/policy
   versions. Verify the deployed API with an authorized test identity; source
   inspection or an unauthenticated 401 is not contract acceptance.
-- Never reuse a previously uploaded build number. The current candidate is 18; verify App Store Connect before any upload.
+- Never reuse a previously uploaded build number. The current candidate is 19; verify App Store Connect before any upload.
 - Record archive creation, validation and upload dates with the exact source
   SHA. Do not infer a previous archive's SHA from the current branch.
 - Preserve the original release branch until reconciliation is reviewed.

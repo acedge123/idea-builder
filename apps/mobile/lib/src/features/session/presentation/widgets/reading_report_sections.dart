@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/theme/app_theme.dart';
 import 'archetype_art.dart';
 import '../../domain/entities/reading_report.dart';
 import '../../domain/entities/session_mode.dart';
@@ -22,11 +23,18 @@ class ReadingIdentity extends StatelessWidget {
           ),
           ArchetypeArt(name: archetype.name),
           Text(archetype.name, style: theme.headlineMedium),
-          if (archetype.profileVersion != null)
+          if (archetype.description != null) ...[
+            const SizedBox(height: 8),
             Text(
-              'Saved profile v${archetype.profileVersion}',
-              style: theme.labelSmall,
+              archetype.description!,
+              style: theme.headlineMedium?.copyWith(
+                fontSize: 20,
+                height: 1.5,
+                letterSpacing: 0,
+                color: AppTheme.mutedForeground,
+              ),
             ),
+          ],
         ] else if (report.signatureName != null) ...[
           Text('Emerging signature', style: theme.labelSmall),
           Text(report.signatureName!, style: theme.headlineMedium),

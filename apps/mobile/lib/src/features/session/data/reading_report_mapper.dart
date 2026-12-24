@@ -19,7 +19,10 @@ const _launchArchetypes = {
   'Witness',
 };
 
-SavedArchetype? _archetype(Map<String, dynamic>? raw) {
+SavedArchetype? _archetype(
+  Map<String, dynamic>? raw, {
+  Map<String, dynamic>? annotation,
+}) {
   if (raw == null ||
       !['confirmed', 'leaning'].contains(raw['status']) ||
       _optional(raw['name']) == null) {
@@ -29,7 +32,18 @@ SavedArchetype? _archetype(Map<String, dynamic>? raw) {
   if (!_launchArchetypes.contains(name.replaceFirst(RegExp(r'^The '), ''))) {
     return null;
   }
+  // A saved match remains authoritative. Older rows may receive backend-owned
+  // editorial copy, but only for that same saved identity and fit status.
+  final sameIdentity =
+      annotation?['name'] == name && annotation?['status'] == raw['status'];
+  final copy = _optional(raw['description']) != null
+      ? raw
+      : sameIdentity
+      ? annotation!
+      : raw;
   return SavedArchetype(
+    description: _optional(copy['description']),
+    copyVersion: _optional(copy['copy_version']),
     name: raw['name'] as String,
     status: raw['status'] as String,
     profileVersion:
@@ -163,7 +177,14 @@ SessionResult mapSavedReport(
         signatureName: _optional(signature?['name']),
         signatureHook: _optional(signature?['hook']),
         archetype: match?['saved_at_finalize'] == true
-            ? _archetype(match)
+            ? _archetype(
+                match,
+                annotation: annotations?['status'] == 'ok'
+                    ? _object(
+                        _object(annotations?['dna_summary'])?['archetype'],
+                      )
+                    : null,
+              )
             : null,
         panelAvailable: panel != null,
         panel: panel,

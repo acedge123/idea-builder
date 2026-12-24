@@ -40,11 +40,20 @@ class SavedArchetype extends Equatable {
     required this.name,
     required this.status,
     this.profileVersion,
+    this.description,
+    this.copyVersion,
   });
   final String name, status;
   final int? profileVersion;
+  final String? description, copyVersion;
   @override
-  List<Object?> get props => [name, status, profileVersion];
+  List<Object?> get props => [
+    name,
+    status,
+    profileVersion,
+    description,
+    copyVersion,
+  ];
 }
 
 class DnaPanel extends Equatable {
