@@ -31,7 +31,9 @@
       "status": "leaning",
       "name": "The Romantic",
       "archetype_id": "romantic",
-      "version": 2
+      "version": 2,
+      "description": "You hold onto the voice that cracks on just the right word, the line that makes a feeling impossible to shake.",
+      "copy_version": "archetype-copy-v1"
     }
   },
   "annotations": {
@@ -110,7 +112,9 @@
       ],
       "archetype": {
         "status": "leaning",
-        "name": "The Romantic"
+        "name": "The Romantic",
+        "description": "You hold onto the voice that cracks on just the right word, the line that makes a feeling impossible to shake.",
+        "copy_version": "archetype-copy-v1"
       },
       "single_lane": "Alternative"
     },

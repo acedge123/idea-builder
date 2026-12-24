@@ -110,6 +110,159 @@ Widget reportWidget(SessionResult result, {double scale = 1}) => MaterialApp(
 void main() {
   setUp(() => GoogleFonts.config.allowRuntimeFetching = false);
   test(
+    'fresh and saved reports carry backend description and copy version',
+    () {
+      final envelope = reportFixture();
+      final saved = mapSavedReport(envelope, reportSession).report!.archetype!;
+      final fresh = mapInlineReport({
+        'dna_summary': envelope['annotations']['dna_summary'],
+      }).archetype!;
+      expect(saved.description, envelope['frozen']['archetype']['description']);
+      expect(saved.copyVersion, 'archetype-copy-v1');
+      expect(fresh, saved);
+    },
+  );
+  test('frozen editorial copy wins over later annotation wording', () {
+    final data = reportFixture();
+    data['frozen']['archetype']['description'] = 'The saved wording.';
+    data['frozen']['archetype']['copy_version'] = 'copy-old';
+    data['annotations']['dna_summary']['archetype']['description'] =
+        'Later wording must not replace this reading.';
+    data['annotations']['dna_summary']['archetype']['copy_version'] =
+        'copy-new';
+    final result = mapSavedReport(data, reportSession);
+    expect(result.report!.archetype!.description, 'The saved wording.');
+    expect(result.report!.archetype!.copyVersion, 'copy-old');
+  });
+  test(
+    'older saved match uses server copy only for the same identity and fit',
+    () {
+      final data = reportFixture();
+      data['frozen']['archetype'].remove('description');
+      data['frozen']['archetype'].remove('copy_version');
+      var result = mapSavedReport(data, reportSession);
+      expect(
+        result.report!.archetype!.description,
+        data['annotations']['dna_summary']['archetype']['description'],
+      );
+      expect(result.report!.archetype!.copyVersion, 'archetype-copy-v1');
+      for (final changed in [
+        {'name': 'The Witness', 'status': 'leaning'},
+        {'name': 'The Romantic', 'status': 'confirmed'},
+      ]) {
+        data['annotations']['dna_summary']['archetype'].addAll(changed);
+        result = mapSavedReport(data, reportSession);
+        expect(result.report!.archetype!.name, 'The Romantic');
+        expect(result.report!.archetype!.status, 'leaning');
+        expect(result.report!.archetype!.description, isNull);
+        expect(result.report!.archetype!.copyVersion, isNull);
+      }
+    },
+  );
+  test('missing or malformed optional copy leaves the saved read intact', () {
+    for (final value in [null, '', '   ', 123, <String, dynamic>{}]) {
+      final data = reportFixture();
+      data['frozen']['archetype']['description'] = value;
+      data['frozen']['archetype']['copy_version'] = value;
+      data['annotations']['dna_summary']['archetype']['description'] = value;
+      data['annotations']['dna_summary']['archetype']['copy_version'] = value;
+      final result = mapSavedReport(data, reportSession);
+      expect(result.headline, data['frozen']['text']);
+      expect(result.report!.archetype!.name, 'The Romantic');
+      expect(result.report!.archetype!.description, isNull);
+      expect(result.report!.archetype!.copyVersion, isNull);
+    }
+  });
+  test(
+    'unavailable annotations preserve frozen copy, not invented annotation copy',
+    () {
+      final data = reportFixture();
+      data['annotations']['status'] = 'unavailable';
+      var result = mapSavedReport(data, reportSession);
+      expect(
+        result.report!.archetype!.description,
+        data['frozen']['archetype']['description'],
+      );
+      expect(result.report!.panelAvailable, false);
+      data['frozen']['archetype'].remove('description');
+      data['frozen']['archetype'].remove('copy_version');
+      result = mapSavedReport(data, reportSession);
+      expect(result.report!.archetype!.description, isNull);
+    },
+  );
+  test(
+    'emerging and never-saved matches cannot acquire an editorial persona',
+    () {
+      final data = reportFixture();
+      data['frozen']['archetype']['saved_at_finalize'] = false;
+      expect(mapSavedReport(data, reportSession).report!.archetype, isNull);
+      data['annotations']['dna_summary']['archetype']['status'] = 'emerging';
+      expect(
+        mapInlineReport({
+          'dna_summary': data['annotations']['dna_summary'],
+        }).archetype,
+        isNull,
+      );
+    },
+  );
+  test('editorial-only changes participate in report state equality', () {
+    final data = reportFixture();
+    final first = mapSavedReport(data, reportSession).report!;
+    data['frozen']['archetype']['description'] = 'Another backend description.';
+    final second = mapSavedReport(data, reportSession).report!;
+    expect(first, isNot(second));
+    data['frozen']['archetype']['copy_version'] = 'copy-next';
+    expect(second, isNot(mapSavedReport(data, reportSession).report!));
+  });
+  for (final status in ['confirmed', 'leaning']) {
+    testWidgets(
+      '$status persona copy follows the name before the Critic text',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final data = reportFixture();
+        data['frozen']['archetype']['status'] = status;
+        final result = mapSavedReport(data, reportSession);
+        await tester.pumpWidget(reportWidget(result));
+        await tester.pumpAndSettle();
+        final description = result.report!.archetype!.description!;
+        expect(find.text(description), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text('The Romantic')).dy,
+          lessThan(tester.getTopLeft(find.text(description)).dy),
+        );
+        expect(
+          tester.getTopLeft(find.text(description)).dy,
+          lessThan(tester.getTopLeft(find.text(result.headline)).dy),
+        );
+        expect(find.text('archetype-copy-v1'), findsNothing);
+        expect(find.textContaining('Saved profile v'), findsNothing);
+        await tester.ensureVisible(find.text(result.headline));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+  testWidgets('server persona copy remains readable with large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final result = mapSavedReport(reportFixture(), reportSession);
+    await tester.pumpWidget(reportWidget(result, scale: 2));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(
+      find.text(result.report!.archetype!.description!),
+    );
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(find.text('Share this read'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+  test(
     'saved envelope preserves prose, frozen identity and annotation counts',
     () {
       final data = reportFixture();
