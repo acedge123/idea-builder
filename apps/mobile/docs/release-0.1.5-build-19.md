@@ -40,8 +40,13 @@ has not been implemented on web and is not claimed in this mobile release.
   missing/malformed/unavailable fields; emerging/unsaved identities; and confirmed/
   leaning descriptions above Critic prose at phone size and at 200% text scale.
 - The sample report fixture is copied byte-for-byte from the current web contract.
-- Native Simulator visual review, signed archive/export and Apple processing are
-  pending at this documentation checkpoint; later receipt records actual results.
+- Native iPhone17Pro/iOS26.4 Simulator preview rendered the labeled server fixture
+  with the description below the archetype name and above the Critic text. The
+  production archive and App Store IPA were exported and their effective version,
+  build, iOS15 minimum, exempt-encryption declaration and Apple Distribution
+  signature verified. The release entry point is lib/main.dart, with no debug
+  fixture define. See [release receipt](build19-release-receipt.json). Apple upload,
+  processing and tester-group verification remain pending.
 - No fresh physical-device run or live signed-in new-field acceptance is implied.
 
 ## Deployment dependency and release boundary

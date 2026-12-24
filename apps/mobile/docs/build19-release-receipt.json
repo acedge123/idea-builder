@@ -1,0 +1,42 @@
+{
+  "issue": "AB-95",
+  "version": "0.1.5",
+  "build": 19,
+  "mobile_pr": "https://github.com/acedge123/idea-builder/pull/42",
+  "compiled_mobile_commit": "37feda7cf78f1aac9db3d99472f326cb25288c8b",
+  "compiled_mobile_tree": "81bb7bae07897f0fcceff3dced73cdaaa25f9c6c",
+  "web_reference_commit": "68226eefedfee7809c6ba9db5ebfb9e24aca97ef",
+  "web_repair_pr": "https://github.com/acedge123/music-dna/pull/66",
+  "web_repair_head": "6b7d57d",
+  "api_origin": "https://www.musicdna.fm",
+  "experience_v1": true,
+  "release_entrypoint": "lib/main.dart",
+  "debug_fixture_in_release": false,
+  "minimum_ios": "15.0",
+  "bundle_id": "fm.musicdna.app",
+  "non_exempt_encryption": false,
+  "team": "SK2W4373LK",
+  "ipa_path": "/Users/rastakit/.codex/visualizations/2026/10/20/01a15759-7aed-77f0-99fd-9bc97535fb94/musicdna-build19/MusicDNA-0.1.5-build19/MusicDNA.ipa",
+  "ipa_sha256": "340f35d4692b1828eae27df355d9eacc42adcd6bf028fd11c54f34e2e946579a",
+  "flutter_tests": {
+    "passed": 397,
+    "skipped": 1,
+    "analyzer": "clean"
+  },
+  "visual_review": {
+    "environment": "iPhone17Pro / iOS26.4 Simulator, Xcode26.4.1",
+    "data": "Explicitly labeled debug-only web report fixture; no account or model calls",
+    "observed": "Leaning persona illustration/name/description precede unchanged Critic text, without internal profile/copy version label. Confirmed and 200% text scale also covered by widget tests.",
+    "image": "/Users/rastakit/.codex/visualizations/2026/10/20/01a15759-7aed-77f0-99fd-9bc97535fb94/musicdna-build19/persona-report-fixture.png"
+  },
+  "production_contract_acceptance": "Pending web PR66 merge/deployment; public source was73dbe5c during inspection. No new live signed-in report field acceptance.",
+  "physical_device_acceptance": "No new physical-device acceptance run",
+  "archive_prepared": true,
+  "distribution_signature": "Apple Distribution: EK Enterprises (SK2W4373LK); codesign --verify --deep --strict passed on extracted IPA.",
+  "uploaded": false,
+  "public_review_submitted": false,
+  "merge_authorization": "Alan retains each merge; neither PR is merged by Codex.",
+  "upload_authorization": "User requested this mobile parity update and TestFlight upload; after merge, internal TestFlight only.",
+  "apple_history": "Xcode Organizer latest local uploaded archive0.1.4(18). Browser Apple login expired; confirm consumed builds before upload.",
+  "compiled_code_tree": "1680d48f3f5903fb59569b2a42a3bd253913bdea"
+}
